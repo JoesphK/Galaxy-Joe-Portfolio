@@ -1,4 +1,4 @@
-import { Briefcase, Code, User } from "lucide-react";
+﻿import { Briefcase, Code, User } from "lucide-react";
 
 export const AboutSection = () => {
   return (
@@ -36,7 +36,7 @@ export const AboutSection = () => {
               <a
                 href="https://drive.google.com/drive/folders/1OogiDqzBMaUMCk0RvtKGUOD1MwbS85wu?usp=sharing"
                 className="px-6 py-2 rounded-full border border-primary text-primary hover:bg-primary/10 transition-colors duration-300"
-                target="_blank"
+                target="_blank" rel="noopener noreferrer"
               >
                 Download CV
               </a>

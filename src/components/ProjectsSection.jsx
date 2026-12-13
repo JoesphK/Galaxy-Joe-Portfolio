@@ -1,4 +1,4 @@
-import { ArrowRight, ExternalLink, Github } from "lucide-react";
+﻿import { ArrowRight, ExternalLink, Github } from "lucide-react";
 
 const projects = [
   {
@@ -87,14 +87,14 @@ export const ProjectsSection = () => {
                   <div className="flex space-x-3">
                     <a
                       href={project.demoUrl}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="text-foreground/80 hover:text-primary transition-colors duration-300"
                     >
                       <ExternalLink size={20} />
                     </a>
                     <a
                       href={project.githubUrl}
-                      target="_blank"
+                      target="_blank" rel="noopener noreferrer"
                       className="text-foreground/80 hover:text-primary transition-colors duration-300"
                     >
                       <Github size={20} />
@@ -109,7 +109,7 @@ export const ProjectsSection = () => {
         <div className="text-center mt-12">
           <a
             className="cosmic-button w-fit flex items-center mx-auto gap-2"
-            target="_blank"
+            target="_blank" rel="noopener noreferrer"
             href="https://github.com/JoesphK"
           >
             Check My Github <ArrowRight size={16} />
