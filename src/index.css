@@ -17,7 +17,7 @@
   --animate-fade-in-delay-2: fade-in 0.7s ease-out 0.4s forwards;
   --animate-fade-in-delay-3: fade-in 0.7s ease-out 0.6s forwards;
   --animate-fade-in-delay-4: fade-in 0.7s ease-out 0.8s forwards;
-  --animate-meteor: meteor 5s linear infinite;
+  --animate-nebula-drift: nebula-drift 90s ease-in-out infinite alternate;
 
   @keyframes float {
     0%,
@@ -47,17 +47,12 @@
       transform: translateY(0);
     }
   }
-  @keyframes meteor {
-    0% {
-      transform: rotate(215deg) translateX(0);
-      opacity: 1;
+  @keyframes nebula-drift {
+    from {
+      transform: scale(1.04) translate(-1%, 0.5%);
     }
-    70% {
-      opacity: 1;
-    }
-    100% {
-      transform: rotate(215deg) translateX(-500px);
-      opacity: 0;
+    to {
+      transform: scale(1.1) translate(1%, -0.5%);
     }
   }
 }
@@ -144,14 +139,582 @@
          hover:scale-105 active:scale-95;
 }
 
-@utility star {
-  @apply absolute rounded-full bg-white;
-  box-shadow: 0 0 10px 2px rgba(255, 255, 255, 0.4);
+/*
+ * Hills: three layers of overlapping elliptical gradients (near on top, far at
+ * the back) pinned to the bottom of the screen. Pure CSS, no images. Colours
+ * come from --hill-far / --hill-mid / --hill-near, set per theme below.
+ * Each "ellipse W H at X 100%" is one hill: W/H are its size relative to the
+ * strip, X is where its peak sits horizontally.
+ * Two copies exist (light / dark), crossfaded by opacity; ThemeToggle flips
+ * them as the theme bloom reaches them (html.hills-flip).
+ */
+.hills-light {
+  --hill-far: hsl(168 22% 70%);
+  --hill-mid: hsl(152 30% 44%);
+  --hill-near: hsl(142 34% 30%);
+  --lake: hsl(200 58% 68%);
+  --trunk: hsl(40 20% 92%);
+  --fog: hsl(200 45% 92%);
+  --sun: hsl(75 65% 68%);
+  --pane: hsl(215 28% 24%);
+  --frame: hsl(0 0% 97%);
+  --bark: hsl(20 30% 28%);
+  --rock-a: hsl(210 8% 66%);
+  --rock-b: hsl(215 8% 40%);
+  --win: hsl(0 0% 97%); /* white window frames */
+  --door: hsl(22 36% 22%);
+  transition: opacity 0.35s ease;
+}
+.hills-dark {
+  --hill-far: hsl(212 30% 25%);
+  --hill-mid: hsl(214 32% 16%);
+  --hill-near: hsl(218 34% 9%);
+  --win: hsl(44 100% 68%);
+  --door: hsl(245 30% 5%);
+  --lake: hsl(178 40% 20%); /* frozen, reflecting the aurora */
+  --trunk: hsl(250 20% 15%);
+  --fog: hsl(190 40% 34%);
+  --sun: hsl(160 65% 42%);
+  --pane: hsl(44 100% 66%);
+  --frame: hsl(250 22% 22%);
+  --bark: hsl(250 20% 10%);
+  --rock-a: hsl(210 14% 32%);
+  --rock-b: hsl(215 16% 12%);
+  opacity: 0;
+  transition: opacity 0.35s ease;
 }
 
-@utility meteor {
-  @apply absolute bg-linear-to-r from-white via-white to-transparent rounded-full;
-  box-shadow: 0 0 10px 5px rgba(255, 255, 255, 0.3);
+/* during the theme bloom, show the NEW hills as soon as its edge arrives */
+html.hills-flip:not(.dark) .hills-light {
+  opacity: 0;
+}
+html.hills-flip:not(.dark) .hills-dark {
+  opacity: 1;
+}
+html.hills-flip.dark .hills-light {
+  opacity: 1;
+}
+html.hills-flip.dark .hills-dark {
+  opacity: 0;
+}
+.dark .hills-light {
+  opacity: 0;
+}
+.dark .hills-dark {
+  opacity: 1;
+}
+
+/* container; each hill layer is its own child so houses can sit between layers */
+@utility hills {
+  --strip: clamp(160px, 30vh, 360px);
+  position: fixed;
+  inset-inline: 0;
+  bottom: 0;
+  height: var(--strip);
+  pointer-events: none;
+  z-index: 2; /* above the theme bloom (1), below the content (10) */
+}
+.hills-layer {
+  position: absolute;
+  inset: 0;
+}
+.hl-far {
+  --h: var(--hill-far);
+  --hf: color-mix(in srgb, var(--hill-far) 40%, var(--fog));
+  --hc: color-mix(in srgb, var(--hill-far) 82%, var(--sun));
+  --ce: 95%;
+  filter: blur(0.5px);
+  background:
+    radial-gradient(ellipse 40% 88% at 16% 100%, var(--hf) 0%, var(--h) 52%, var(--h) 86%, var(--hc) var(--ce), transparent 100%),
+    radial-gradient(ellipse 52% 100% at 66% 100%, var(--hf) 0%, var(--h) 52%, var(--h) 86%, var(--hc) var(--ce), transparent 100%);
+}
+.hl-mid {
+  --h: var(--hill-mid);
+  --hf: color-mix(in srgb, var(--hill-mid) 62%, var(--fog));
+  --hc: color-mix(in srgb, var(--hill-mid) 80%, var(--sun));
+  --ce: 97%;
+  filter: blur(0.2px);
+  background:
+    radial-gradient(ellipse 40% 62% at 0% 100%, var(--hf) 0%, var(--h) 52%, var(--h) 86%, var(--hc) var(--ce), transparent 100%),
+    radial-gradient(ellipse 50% 72% at 38% 100%, var(--hf) 0%, var(--h) 52%, var(--h) 86%, var(--hc) var(--ce), transparent 100%),
+    radial-gradient(ellipse 42% 60% at 98% 100%, var(--hf) 0%, var(--h) 52%, var(--h) 86%, var(--hc) var(--ce), transparent 100%);
+}
+/* a lake lying in the gap between the middle and near hills */
+.hl-lake {
+  background:
+    radial-gradient(ellipse 17% 17% at 52% 100%, var(--lake) 97%, transparent 100%),
+    radial-gradient(ellipse 9% 11% at 41% 100%, var(--lake) 97%, transparent 100%);
+}
+.hl-near {
+  --h: var(--hill-near);
+  --hf: color-mix(in srgb, var(--hill-near) 78%, black);
+  --hc: color-mix(in srgb, var(--hill-near) 78%, var(--sun));
+  --ce: 98%;
+  background:
+    radial-gradient(ellipse 48% 42% at 8% 100%, var(--hf) 0%, var(--h) 52%, var(--h) 86%, var(--hc) var(--ce), transparent 100%),
+    radial-gradient(ellipse 55% 36% at 78% 100%, var(--hf) 0%, var(--h) 52%, var(--h) 86%, var(--hc) var(--ce), transparent 100%);
+}
+
+/* conifers and birches along the crests, sized from the hill strip */
+.tree {
+  position: absolute;
+  display: block;
+  bottom: calc(var(--strip) * var(--hh) - 2px);
+  width: calc(var(--strip) * var(--tk) * 0.55);
+  height: calc(var(--strip) * var(--tk));
+  transform: translateX(-50%);
+  background: var(--tc);
+  /* spruce: stacked, drooping tiers */
+  clip-path: polygon(
+    50% 0, 66% 26%, 58% 26%, 76% 52%, 64% 52%, 90% 84%, 55% 84%, 55% 100%,
+    45% 100%, 45% 84%, 10% 84%, 36% 52%, 24% 52%, 42% 26%, 34% 26%
+  );
+}
+.tree.birch {
+  width: calc(var(--strip) * var(--tk) * 0.6);
+  height: calc(var(--strip) * var(--tk) * 0.8);
+  clip-path: none;
+  background:
+    linear-gradient(var(--trunk), var(--trunk)) 50% 100% / 12% 34% no-repeat,
+    radial-gradient(ellipse 50% 38% at 50% 40%, var(--tc) 94%, transparent 100%);
+}
+
+/*
+ * Houses sitting on the hill crests. Each .house is a box sized from the hill
+ * strip; inside it, .p parts (gabled, flat-roofed, hipped, spired) make up the
+ * building. Wall/roof colours are set per part from JS.
+ */
+.house {
+  position: absolute;
+  display: block;
+  bottom: calc(var(--strip) * var(--hh) - 2px);
+  width: calc(var(--strip) * var(--k));
+  height: calc(var(--strip) * var(--k) * var(--ar));
+  transform: translateX(-50%);
+}
+.house .p {
+  position: absolute;
+  bottom: 0;
+  display: block;
+  background: linear-gradient(to bottom, var(--roof) 0 var(--rf, 40%), var(--wall) var(--rf, 40%));
+}
+.house .p::before {
+  /* door */
+  content: "";
+  position: absolute;
+  left: 41%;
+  bottom: 0;
+  width: 18%;
+  height: 26%;
+  background: var(--door);
+  border-radius: 40% 40% 0 0;
+}
+.house .p::after {
+  /* windows: a small dotted grid, lit at night */
+  content: "";
+  position: absolute;
+  inset: 52% 16% 30%;
+  background-image: radial-gradient(circle, var(--win) 38%, transparent 46%);
+  background-size: calc(var(--strip) * 0.02) calc(var(--strip) * 0.024);
+  opacity: var(--lit, 0.6);
+}
+.house .chim {
+  position: absolute;
+  right: 20%;
+  top: 4%;
+  width: 9%;
+  height: 26%;
+  background: var(--roof);
+  filter: brightness(0.72);
+}
+.house .l {
+  --rf: 40%;
+  clip-path: polygon(0 100%, 0 40%, 50% 8%, 100% 40%, 100% 100%);
+}
+.house .g {
+  --rf: 42%;
+  clip-path: polygon(0 100%, 0 42%, 50% 0, 100% 42%, 100% 100%);
+}
+.house .f {
+  --rf: 9%;
+  clip-path: polygon(0 100%, 0 9%, 10% 9%, 10% 0, 90% 0, 90% 9%, 100% 9%, 100% 100%);
+}
+.house .h {
+  --rf: 44%;
+  clip-path: polygon(0 100%, 0 44%, 14% 12%, 50% 0, 86% 12%, 100% 44%, 100% 100%);
+}
+.house .s {
+  --rf: 50%;
+  clip-path: polygon(0 100%, 0 50%, 50% 0, 100% 50%, 100% 100%);
+}
+/* barns get a big door instead of windows; towers a single small window */
+.house .h::before {
+  left: 28%;
+  width: 44%;
+  height: 40%;
+  border-radius: 0;
+}
+.house .h::after {
+  display: none;
+}
+.house .s::after {
+  inset: 58% 38% 24%;
+}
+
+
+/* ---- level of detail: far = silhouettes, near = fine detail ---- */
+.hills-light .house .p::after {
+  opacity: 1; /* daytime: every window shows */
+}
+.hl-far .house .p::before,
+.hl-far .house .p::after,
+.hl-far .chim,
+.hl-mid .house .p::before {
+  display: none;
+}
+.hl-far .tree {
+  /* two simple tiers */
+  clip-path: polygon(50% 0, 78% 48%, 64% 48%, 100% 100%, 0 100%, 36% 48%, 22% 48%);
+}
+.hl-near .tree {
+  /* five drooping tiers with a trunk, lit from one side */
+  clip-path: polygon(
+    50% 0, 60% 17%, 55% 17%, 68% 36%, 61% 36%, 78% 56%, 70% 56%, 90% 80%, 56% 80%,
+    56% 100%, 44% 100%, 44% 80%, 10% 80%, 30% 56%, 22% 56%, 39% 36%, 32% 36%, 45% 17%, 40% 17%
+  );
+  background: linear-gradient(
+    100deg,
+    color-mix(in srgb, var(--tc) 80%, white) 0%,
+    var(--tc) 45%,
+    color-mix(in srgb, var(--tc) 78%, black) 100%
+  );
+}
+/* Scots pine: bare trunk with a layered crown */
+.tree.pine {
+  width: calc(var(--strip) * var(--tk) * 0.7);
+  height: calc(var(--strip) * var(--tk) * 1.05);
+  clip-path: none;
+  background:
+    linear-gradient(var(--bark), var(--bark)) 50% 100% / 9% 76% no-repeat,
+    radial-gradient(ellipse 36% 11% at 36% 14%, var(--tc) 94%, transparent 100%),
+    radial-gradient(ellipse 34% 10% at 66% 26%, var(--tc) 94%, transparent 100%),
+    radial-gradient(ellipse 40% 12% at 42% 36%, var(--tc) 94%, transparent 100%);
+}
+.hl-near .tree.birch {
+  background:
+    linear-gradient(var(--trunk), var(--trunk)) 50% 100% / 10% 38% no-repeat,
+    radial-gradient(ellipse 30% 22% at 34% 34%, var(--tc) 94%, transparent 100%),
+    radial-gradient(ellipse 30% 22% at 66% 30%, var(--tc) 94%, transparent 100%),
+    radial-gradient(ellipse 34% 24% at 50% 52%, var(--tc) 94%, transparent 100%),
+    radial-gradient(ellipse 26% 18% at 50% 18%, var(--tc) 94%, transparent 100%);
+}
+.hl-near .house .p {
+  background:
+    linear-gradient(to top, rgba(50, 45, 40, 0.5) 0 6%, transparent 6%),
+    repeating-linear-gradient(to bottom, rgba(0, 0, 0, 0.2) 0 1px, transparent 1px 3px) 0 0 / 100% var(--rf) no-repeat,
+    repeating-linear-gradient(90deg, rgba(0, 0, 0, 0.13) 0 1px, transparent 1px 3px) 0 100% / 100% calc(100% - var(--rf)) no-repeat,
+    linear-gradient(to bottom, var(--roof) 0 var(--rf), var(--wall) var(--rf));
+}
+.hl-near .house .p::before {
+  width: 16%;
+  height: 30%;
+  left: 42%;
+}
+.hl-near .house .p::after {
+  /* two framed windows */
+  inset: 54% 12% 34%;
+  background:
+    linear-gradient(var(--pane), var(--pane)) 8.3% 50% / 28% 70% no-repeat,
+    linear-gradient(var(--frame), var(--frame)) 0 50% / 40% 100% no-repeat,
+    linear-gradient(var(--pane), var(--pane)) 91.7% 50% / 28% 70% no-repeat,
+    linear-gradient(var(--frame), var(--frame)) 100% 50% / 40% 100% no-repeat;
+}
+.hl-near .house .p.h::after,
+.hl-near .house .p.s::after {
+  display: block;
+}
+.hl-near .chim::after {
+  /* a wisp of smoke */
+  content: "";
+  position: absolute;
+  left: -90%;
+  bottom: 100%;
+  width: 280%;
+  height: 320%;
+  background: radial-gradient(ellipse at 50% 85%, rgba(255, 255, 255, 0.5), transparent 70%);
+  opacity: 0.7;
+}
+
+/* undergrowth on the slopes and along the crests, so edges are not bare */
+.bush {
+  position: absolute;
+  display: block;
+  bottom: calc(var(--strip) * var(--hh) - 1px);
+  width: calc(var(--strip) * var(--bk));
+  height: calc(var(--strip) * var(--bk) * 0.6);
+  transform: translateX(-50%);
+  background:
+    radial-gradient(ellipse 52% 72% at 30% 70%, var(--tc) 96%, transparent 100%),
+    radial-gradient(ellipse 50% 66% at 70% 68%, color-mix(in srgb, var(--tc) 86%, var(--sun)) 96%, transparent 100%),
+    radial-gradient(ellipse 42% 60% at 52% 40%, color-mix(in srgb, var(--tc) 92%, var(--sun)) 96%, transparent 100%);
+}
+.tuft {
+  position: absolute;
+  display: block;
+  bottom: calc(var(--strip) * var(--hh) - 1px);
+  width: calc(var(--strip) * var(--bk));
+  height: calc(var(--strip) * var(--bk) * 1.1);
+  transform: translateX(-50%);
+  background: color-mix(in srgb, var(--hill-near) 65%, var(--sun));
+  clip-path: polygon(0 100%, 10% 30%, 20% 100%, 32% 8%, 44% 100%, 58% 24%, 70% 100%, 84% 40%, 100% 100%);
+}
+.rock {
+  position: absolute;
+  display: block;
+  bottom: calc(var(--strip) * var(--hh) - 1px);
+  width: calc(var(--strip) * var(--bk));
+  height: calc(var(--strip) * var(--bk) * 0.55);
+  transform: translateX(-50%);
+  border-radius: 55% 45% 30% 30% / 80% 80% 25% 25%;
+  background: radial-gradient(ellipse at 35% 25%, var(--rock-a), var(--rock-b));
+}
+
+
+/*
+ * Aurora (dark mode, lives inside StarBackground between nebula and stars).
+ * Curtains are tall gradients, broken into irregular rays by a mask and
+ * swayed/pulsed with transform + opacity only (GPU). Colours go beyond the
+ * natural green on purpose: green -> teal at the base, blue and cyan above.
+ */
+.aurora {
+  position: absolute;
+  inset: 0;
+  overflow: hidden;
+}
+.aurora-band {
+  position: absolute;
+  left: -8%;
+  width: 116%;
+  will-change: transform, opacity;
+  filter: blur(3px);
+  -webkit-mask-composite: source-in;
+  mask-composite: intersect;
+}
+.aurora-a {
+  bottom: 30%;
+  height: 46%;
+  background: linear-gradient(
+    to top,
+    transparent 0%,
+    hsl(150 95% 58% / 0.72) 10%,
+    hsl(165 90% 52% / 0.5) 38%,
+    hsl(190 85% 50% / 0.18) 72%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.43) 4.0%, rgba(0,0,0,0.16) 5.5%, rgba(0,0,0,0.79) 6.3%, rgba(0,0,0,0.04) 9.3%, rgba(0,0,0,0.33) 11.5%, rgba(0,0,0,0.35) 12.8%, rgba(0,0,0,0.52) 14.0%, rgba(0,0,0,0.23) 15.7%, rgba(0,0,0,0.54) 17.7%, rgba(0,0,0,0.30) 19.8%, rgba(0,0,0,0.35) 21.3%, rgba(0,0,0,0.35) 24.0%, rgba(0,0,0,0.48) 24.7%, rgba(0,0,0,0.26) 25.8%, rgba(0,0,0,0.52) 26.5%, rgba(0,0,0,0.36) 29.7%, rgba(0,0,0,0.98) 31.9%, rgba(0,0,0,0.16) 32.8%, rgba(0,0,0,0.27) 35.1%, rgba(0,0,0,0.39) 36.5%, rgba(0,0,0,0.46) 37.5%, rgba(0,0,0,0.34) 40.5%, rgba(0,0,0,0.79) 43.2%, rgba(0,0,0,0.21) 44.4%, rgba(0,0,0,0.68) 46.3%, rgba(0,0,0,0.11) 48.2%, rgba(0,0,0,0.59) 50.1%, rgba(0,0,0,0.34) 51.1%, rgba(0,0,0,0.28) 52.0%, rgba(0,0,0,0.18) 54.6%, rgba(0,0,0,0.46) 56.4%, rgba(0,0,0,0.06) 59.8%, rgba(0,0,0,0.28) 60.8%, rgba(0,0,0,0.13) 62.9%, rgba(0,0,0,0.80) 64.2%, rgba(0,0,0,0.09) 66.4%, rgba(0,0,0,0.40) 68.2%, rgba(0,0,0,0.17) 70.6%, rgba(0,0,0,0.30) 71.5%, rgba(0,0,0,0.44) 74.1%, rgba(0,0,0,0.44) 74.8%, rgba(0,0,0,0.36) 76.5%, rgba(0,0,0,0.49) 77.9%, rgba(0,0,0,0.25) 81.2%, rgba(0,0,0,0.88) 83.4%, rgba(0,0,0,0.29) 84.3%, rgba(0,0,0,0.37) 85.7%, rgba(0,0,0,0.40) 87.5%, rgba(0,0,0,0.97) 89.2%, rgba(0,0,0,0.41) 91.6%, rgba(0,0,0,0.71) 92.7%, rgba(0,0,0,0.05) 94.7%, transparent 100%), linear-gradient(to top, transparent 0, #000 12%, #000 55%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.43) 4.0%, rgba(0,0,0,0.16) 5.5%, rgba(0,0,0,0.79) 6.3%, rgba(0,0,0,0.04) 9.3%, rgba(0,0,0,0.33) 11.5%, rgba(0,0,0,0.35) 12.8%, rgba(0,0,0,0.52) 14.0%, rgba(0,0,0,0.23) 15.7%, rgba(0,0,0,0.54) 17.7%, rgba(0,0,0,0.30) 19.8%, rgba(0,0,0,0.35) 21.3%, rgba(0,0,0,0.35) 24.0%, rgba(0,0,0,0.48) 24.7%, rgba(0,0,0,0.26) 25.8%, rgba(0,0,0,0.52) 26.5%, rgba(0,0,0,0.36) 29.7%, rgba(0,0,0,0.98) 31.9%, rgba(0,0,0,0.16) 32.8%, rgba(0,0,0,0.27) 35.1%, rgba(0,0,0,0.39) 36.5%, rgba(0,0,0,0.46) 37.5%, rgba(0,0,0,0.34) 40.5%, rgba(0,0,0,0.79) 43.2%, rgba(0,0,0,0.21) 44.4%, rgba(0,0,0,0.68) 46.3%, rgba(0,0,0,0.11) 48.2%, rgba(0,0,0,0.59) 50.1%, rgba(0,0,0,0.34) 51.1%, rgba(0,0,0,0.28) 52.0%, rgba(0,0,0,0.18) 54.6%, rgba(0,0,0,0.46) 56.4%, rgba(0,0,0,0.06) 59.8%, rgba(0,0,0,0.28) 60.8%, rgba(0,0,0,0.13) 62.9%, rgba(0,0,0,0.80) 64.2%, rgba(0,0,0,0.09) 66.4%, rgba(0,0,0,0.40) 68.2%, rgba(0,0,0,0.17) 70.6%, rgba(0,0,0,0.30) 71.5%, rgba(0,0,0,0.44) 74.1%, rgba(0,0,0,0.44) 74.8%, rgba(0,0,0,0.36) 76.5%, rgba(0,0,0,0.49) 77.9%, rgba(0,0,0,0.25) 81.2%, rgba(0,0,0,0.88) 83.4%, rgba(0,0,0,0.29) 84.3%, rgba(0,0,0,0.37) 85.7%, rgba(0,0,0,0.40) 87.5%, rgba(0,0,0,0.97) 89.2%, rgba(0,0,0,0.41) 91.6%, rgba(0,0,0,0.71) 92.7%, rgba(0,0,0,0.05) 94.7%, transparent 100%), linear-gradient(to top, transparent 0, #000 12%, #000 55%, transparent 100%);
+  animation: aurora-sway-a 17s ease-in-out infinite alternate, aurora-pulse 9s ease-in-out infinite alternate;
+}
+.aurora-b {
+  bottom: 38%;
+  height: 52%;
+  background: linear-gradient(
+    to top,
+    transparent 0%,
+    hsl(195 95% 58% / 0.5) 12%,
+    hsl(212 92% 60% / 0.38) 45%,
+    hsl(225 90% 66% / 0.12) 75%,
+    transparent 100%
+  );
+  -webkit-mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.44) 4.0%, rgba(0,0,0,0.19) 7.4%, rgba(0,0,0,0.28) 9.3%, rgba(0,0,0,0.34) 11.4%, rgba(0,0,0,0.97) 12.6%, rgba(0,0,0,0.18) 14.9%, rgba(0,0,0,0.56) 16.3%, rgba(0,0,0,0.40) 18.0%, rgba(0,0,0,0.75) 20.3%, rgba(0,0,0,0.41) 21.4%, rgba(0,0,0,0.60) 23.6%, rgba(0,0,0,0.11) 26.5%, rgba(0,0,0,0.34) 29.3%, rgba(0,0,0,0.07) 30.7%, rgba(0,0,0,0.67) 32.4%, rgba(0,0,0,0.40) 33.8%, rgba(0,0,0,0.60) 34.6%, rgba(0,0,0,0.29) 37.8%, rgba(0,0,0,0.36) 39.7%, rgba(0,0,0,0.31) 42.9%, rgba(0,0,0,0.49) 43.9%, rgba(0,0,0,0.31) 45.6%, rgba(0,0,0,0.62) 47.9%, rgba(0,0,0,0.33) 49.0%, rgba(0,0,0,0.84) 49.6%, rgba(0,0,0,0.06) 52.8%, rgba(0,0,0,0.64) 55.3%, rgba(0,0,0,0.12) 56.4%, rgba(0,0,0,0.71) 59.2%, rgba(0,0,0,0.42) 62.1%, rgba(0,0,0,0.86) 62.8%, rgba(0,0,0,0.06) 66.0%, rgba(0,0,0,0.51) 67.7%, rgba(0,0,0,0.03) 69.8%, rgba(0,0,0,0.58) 72.0%, rgba(0,0,0,0.39) 72.9%, rgba(0,0,0,0.73) 74.9%, rgba(0,0,0,0.11) 78.1%, rgba(0,0,0,0.36) 79.5%, rgba(0,0,0,0.14) 82.2%, rgba(0,0,0,0.63) 85.0%, rgba(0,0,0,0.43) 87.4%, rgba(0,0,0,0.47) 88.2%, rgba(0,0,0,0.33) 90.5%, rgba(0,0,0,0.79) 93.1%, rgba(0,0,0,0.07) 95.8%, transparent 100%), linear-gradient(to top, transparent 0, #000 14%, #000 50%, transparent 100%);
+  mask-image: linear-gradient(90deg, transparent 0, rgba(0,0,0,0.44) 4.0%, rgba(0,0,0,0.19) 7.4%, rgba(0,0,0,0.28) 9.3%, rgba(0,0,0,0.34) 11.4%, rgba(0,0,0,0.97) 12.6%, rgba(0,0,0,0.18) 14.9%, rgba(0,0,0,0.56) 16.3%, rgba(0,0,0,0.40) 18.0%, rgba(0,0,0,0.75) 20.3%, rgba(0,0,0,0.41) 21.4%, rgba(0,0,0,0.60) 23.6%, rgba(0,0,0,0.11) 26.5%, rgba(0,0,0,0.34) 29.3%, rgba(0,0,0,0.07) 30.7%, rgba(0,0,0,0.67) 32.4%, rgba(0,0,0,0.40) 33.8%, rgba(0,0,0,0.60) 34.6%, rgba(0,0,0,0.29) 37.8%, rgba(0,0,0,0.36) 39.7%, rgba(0,0,0,0.31) 42.9%, rgba(0,0,0,0.49) 43.9%, rgba(0,0,0,0.31) 45.6%, rgba(0,0,0,0.62) 47.9%, rgba(0,0,0,0.33) 49.0%, rgba(0,0,0,0.84) 49.6%, rgba(0,0,0,0.06) 52.8%, rgba(0,0,0,0.64) 55.3%, rgba(0,0,0,0.12) 56.4%, rgba(0,0,0,0.71) 59.2%, rgba(0,0,0,0.42) 62.1%, rgba(0,0,0,0.86) 62.8%, rgba(0,0,0,0.06) 66.0%, rgba(0,0,0,0.51) 67.7%, rgba(0,0,0,0.03) 69.8%, rgba(0,0,0,0.58) 72.0%, rgba(0,0,0,0.39) 72.9%, rgba(0,0,0,0.73) 74.9%, rgba(0,0,0,0.11) 78.1%, rgba(0,0,0,0.36) 79.5%, rgba(0,0,0,0.14) 82.2%, rgba(0,0,0,0.63) 85.0%, rgba(0,0,0,0.43) 87.4%, rgba(0,0,0,0.47) 88.2%, rgba(0,0,0,0.33) 90.5%, rgba(0,0,0,0.79) 93.1%, rgba(0,0,0,0.07) 95.8%, transparent 100%), linear-gradient(to top, transparent 0, #000 14%, #000 50%, transparent 100%);
+  animation: aurora-sway-b 23s ease-in-out infinite alternate, aurora-pulse 13s ease-in-out -4s infinite alternate;
+}
+.aurora-c {
+  /* broad soft glow behind the curtains, no rays */
+  bottom: 26%;
+  height: 62%;
+  filter: blur(26px);
+  background: radial-gradient(ellipse 60% 55% at 45% 70%, hsl(160 85% 50% / 0.3), transparent 72%),
+    radial-gradient(ellipse 40% 50% at 78% 60%, hsl(205 90% 55% / 0.2), transparent 72%);
+  animation: aurora-pulse 16s ease-in-out -7s infinite alternate;
+}
+@keyframes aurora-sway-a {
+  from {
+    transform: translateX(-4%) skewX(-7deg) scaleY(0.92);
+  }
+  to {
+    transform: translateX(4%) skewX(6deg) scaleY(1.12);
+  }
+}
+@keyframes aurora-sway-b {
+  from {
+    transform: translateX(5%) skewX(6deg) scaleY(1.08);
+  }
+  to {
+    transform: translateX(-5%) skewX(-8deg) scaleY(0.9);
+  }
+}
+@keyframes aurora-pulse {
+  from {
+    opacity: 0.55;
+  }
+  to {
+    opacity: 1;
+  }
+}
+/* no point animating it while the day sky is showing */
+html:not(.dark) .aurora-band {
+  animation-play-state: paused;
+}
+@media (prefers-reduced-motion: reduce) {
+  .aurora-band {
+    animation: none;
+  }
+}
+
+/*
+ * Daytime sky (light mode only, hidden in dark). Pure CSS: a blue gradient with
+ * a sun glow, and three layers of soft clouds drifting at different speeds for
+ * depth. Each cloud layer is 200% wide with a tile that is 50% of it, so
+ * sliding it left by 50% loops seamlessly. Hills (z-index 0, later in the DOM)
+ * paint on top of all of this.
+ */
+.sky {
+  position: fixed;
+  inset: 0;
+  z-index: 0;
+  overflow: hidden;
+  pointer-events: none;
+  background:
+    radial-gradient(circle at 84% 11%, #fff 0, rgba(255, 251, 225, 0.95) 2%, rgba(255, 238, 170, 0.5) 6%, rgba(255, 238, 170, 0) 30%),
+    linear-gradient(to bottom, hsl(210 85% 64%) 0%, hsl(204 85% 76%) 45%, hsl(198 80% 90%) 100%);
+}
+/* the light sky is simply hidden in dark mode */
+.dark .sky {
+  display: none;
+}
+
+
+
+.cloud-layer {
+  position: absolute;
+  left: 0;
+  width: 200%;
+  animation: cloud-drift linear infinite;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+/* stop animating the hidden day sky in dark mode */
+.dark .cloud-layer {
+  animation-play-state: paused;
+}
+.cloud-tile {
+  position: absolute;
+  top: 0;
+  height: 100%;
+  width: 50%;
+}
+@keyframes cloud-drift {
+  to {
+    transform: translateX(-50%);
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .cloud-layer {
+    animation: none;
+  }
+}
+.cloud-far {
+  top: 3%;
+  height: 28%;
+  opacity: 0.7;
+  animation-duration: 240s;
+}
+.cloud-mid {
+  top: 14%;
+  height: 38%;
+  opacity: 0.9;
+  animation-duration: 140s;
+}
+.cloud-near {
+  top: 28%;
+  height: 46%;
+  animation-duration: 90s;
+}
+
+/*
+ * One cloud = a cluster of solid white blobs (flat-ish base, billowy top)
+ * drawn twice: a greyer copy nudged down (the shaded underside) and a white
+ * copy on top. The whole thing then goes through an SVG turbulence filter
+ * (see Layout.jsx) that roughens the edges into cauliflower-like puffs.
+ */
+.cloud {
+  position: absolute;
+  will-change: transform;
+  backface-visibility: hidden;
+}
+.cloud::before,
+.cloud::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  background-image: var(--cloud-shape);
+  background-size: 100% 100%;
+  background-repeat: no-repeat;
+}
+.cloud::before {
+  transform: translateY(8%);
+  filter: brightness(0.82);
+}
+.cloud-a {
+  filter: url(#cloud-fx-1);
+  --cloud-shape:
+    radial-gradient(ellipse 48% 20% at 50% 80%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 17% 28% at 22% 64%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 20% 40% at 40% 50%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 18% 48% at 56% 40%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 16% 34% at 72% 56%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 12% 24% at 87% 68%, #fff 96%, rgba(255, 255, 255, 0) 100%);
+}
+.cloud-b {
+  filter: url(#cloud-fx-2);
+  --cloud-shape:
+    radial-gradient(ellipse 46% 18% at 48% 82%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 14% 26% at 16% 68%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 16% 36% at 30% 54%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 22% 46% at 48% 42%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 17% 38% at 66% 52%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 13% 28% at 80% 64%, #fff 96%, rgba(255, 255, 255, 0) 100%);
+}
+
+.cloud-c {
+  filter: url(#cloud-fx-3);
+  --cloud-shape:
+    radial-gradient(ellipse 40% 16% at 50% 86%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 22% 30% at 35% 68%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 24% 40% at 55% 58%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 20% 50% at 46% 40%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 16% 40% at 48% 22%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 14% 28% at 70% 70%, #fff 96%, rgba(255, 255, 255, 0) 100%);
+}
+.cloud-d {
+  filter: url(#cloud-fx-4);
+  --cloud-shape:
+    radial-gradient(ellipse 50% 16% at 50% 76%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 22% 22% at 20% 70%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 24% 24% at 45% 64%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 22% 24% at 72% 68%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 16% 18% at 90% 74%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 14% 22% at 8% 76%, #fff 96%, rgba(255, 255, 255, 0) 100%);
+}
+.cloud-e {
+  filter: url(#cloud-fx-5);
+  --cloud-shape:
+    radial-gradient(ellipse 40% 24% at 50% 74%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 26% 40% at 36% 58%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 30% 50% at 60% 50%, #fff 96%, rgba(255, 255, 255, 0) 100%),
+    radial-gradient(ellipse 20% 32% at 80% 68%, #fff 96%, rgba(255, 255, 255, 0) 100%);
 }
 
 #root {

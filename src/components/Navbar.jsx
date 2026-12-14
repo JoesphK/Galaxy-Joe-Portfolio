@@ -1,28 +1,43 @@
 import { cn } from "@/lib/utils";
 import { Menu, X } from "lucide-react";
 import { useEffect, useState } from "react";
+import { Link, useLocation } from "react-router-dom";
+import { ThemeToggle } from "./ThemeToggle";
 
 const navItems = [
-  { name: "Home", href: "#hero" },
-  { name: "About", href: "#about" },
-  { name: "Skills", href: "#skills" },
-  { name: "Projects", href: "#projects" },
-  { name: "Certificates", href: "#certificates" },
-  { name: "Contact", href: "#contact" },
+  { name: "Home", to: "/" },
+  { name: "About", to: "/about" },
+  { name: "Skills", to: "/about#skills" },
+  { name: "Projects", to: "/projects" },
 ];
 
 export const Navbar = () => {
   const [isScrolled, setIsScrolled] = useState(false);
   const [isMenuOpen, setIsMenuOpen] = useState(false);
+  const { pathname, hash } = useLocation();
 
   useEffect(() => {
-    const handleScroll = () => {
-      setIsScrolled(window.screenY > 10);
-    };
-
+    const handleScroll = () => setIsScrolled(window.scrollY > 10);
+    handleScroll();
     window.addEventListener("scroll", handleScroll);
     return () => window.removeEventListener("scroll", handleScroll);
   }, []);
+
+  // "About" and "Skills" share a page, so the hash decides which is active.
+  const isActive = (to) => {
+    if (to === "/about#skills") return pathname === "/about" && hash === "#skills";
+    if (to === "/about") return pathname === "/about" && hash !== "#skills";
+    return pathname === to;
+  };
+
+  const linkClass = (to) =>
+    cn(
+      "transition-colors duration-300",
+      isActive(to)
+        ? "text-primary"
+        : "text-foreground/80 hover:text-primary"
+    );
+
   return (
     <nav
       className={cn(
@@ -31,59 +46,69 @@ export const Navbar = () => {
       )}
     >
       <div className="container flex items-center justify-between">
-        <a
+        <Link
           className="text-xl font-bold text-primary flex items-center"
-          href="#hero"
+          to="/"
         >
-          <span className="relative z-10">
-            <span className="text-glow text-foreground"> Youssef Elbishbishy </span>{" "}
-            Portfolio
+          <span className="relative z-10 text-glow text-foreground">
+            Youssef Elbishbishy
           </span>
-        </a>
+        </Link>
 
         {/* desktop nav */}
         <div className="hidden md:flex space-x-8">
-          {navItems.map((item, key) => (
-            <a
-              key={key}
-              href={item.href}
-              className="text-foreground/80 hover:text-primary transition-colors duration-300"
-            >
+          {navItems.map((item) => (
+            <Link key={item.name} to={item.to} className={linkClass(item.to)}>
               {item.name}
-            </a>
+            </Link>
           ))}
+          <a
+            href="#contact"
+            className="text-foreground/80 hover:text-primary transition-colors duration-300"
+          >
+            Contact
+          </a>
         </div>
 
-        {/* mobile nav */}
-
-        <button
-          onClick={() => setIsMenuOpen((prev) => !prev)}
-          className="md:hidden p-2 text-foreground z-50"
-          aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
-        >
-          {isMenuOpen ? <X size={24} /> : <Menu size={24} />}{" "}
-        </button>
+        {/* theme toggle (sits in the bar so it lines up with the links) + mobile menu button */}
+        <div className="flex items-center gap-1 z-50">
+          <ThemeToggle />
+          <button
+            onClick={() => setIsMenuOpen((prev) => !prev)}
+            className="md:hidden p-2 text-foreground"
+            aria-label={isMenuOpen ? "Close Menu" : "Open Menu"}
+          >
+            {isMenuOpen ? <X size={24} /> : <Menu size={24} />}
+          </button>
+        </div>
 
         <div
           className={cn(
-            "fixed inset-0 bg-background/95 backdroup-blur-md z-40 flex flex-col items-center justify-center",
+            "fixed inset-0 bg-background/95 backdrop-blur-md z-40 flex flex-col items-center justify-center",
             "transition-all duration-300 md:hidden",
             isMenuOpen
               ? "opacity-100 pointer-events-auto"
               : "opacity-0 pointer-events-none"
           )}
         >
-          <div className="flex flex-col space-y-8 text-xl">
-            {navItems.map((item, key) => (
-              <a
-                key={key}
-                href={item.href}
-                className="text-foreground/80 hover:text-primary transition-colors duration-300"
+          <div className="flex flex-col space-y-8 text-xl text-center">
+            {navItems.map((item) => (
+              <Link
+                key={item.name}
+                to={item.to}
+                className={linkClass(item.to)}
                 onClick={() => setIsMenuOpen(false)}
               >
                 {item.name}
-              </a>
+              </Link>
             ))}
+            <a
+              href="#contact"
+              className="text-foreground/80 hover:text-primary transition-colors duration-300"
+              onClick={() => setIsMenuOpen(false)}
+            >
+              Contact
+            </a>
           </div>
         </div>
       </div>

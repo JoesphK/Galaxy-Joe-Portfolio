@@ -3,35 +3,42 @@ import { cn } from "@/lib/utils";
 
 const skills = [
   // Cloud providers
-  { name: "AWS", level: 90, category: "Cloud providers" },
-  { name: "Azure", level: 90, category: "Cloud providers" },
+  { name: "AWS", category: "Cloud providers" },
+  { name: "Microsoft Azure", category: "Cloud providers" },
+  { name: "EKS", category: "DevOps tools" },
+  { name: "Azure AKS", category: "DevOps tools" },
+  { name: "ECR", category: "DevOps tools" },
+  { name: "ECS", category: "DevOps tools" },
+  { name: "Lambda", category: "DevOps tools" },
 
 //Agentic tools
-  { name: "CrewAI", level: 75, category: "Agentic tools" },
-  { name: "OpenAI SDK", level: 65, category: "Agentic tools" },
-  { name: "MCP", level: 70, category: "Agentic tools" },
+  { name: "CrewAI", category: "Agentic tools" },
+  { name: "OpenAI SDK", category: "Agentic tools" },
+  { name: "MCP", category: "Agentic tools" },
 
 
 
   // OS and langs
-  { name: "Linux", level: 85, category: "OS and languages" },
-  { name: "Windows", level: 90, category: "OS and languages" },
-  { name: "Python", level: 90, category: "OS and languages" },
-  { name: "SQL", level: 75, category: "OS and languages" },
-  { name: "Bash & Powershell", level: 80, category: "OS and languages" },
+  { name: "Linux", category: "OS and languages" },
+  { name: "Windows", category: "OS and languages" },
+  { name: "Python", category: "OS and languages" },
+  { name: "SQL", category: "OS and languages" },
+  { name: "MySQL", category: "OS and languages" },
+  { name: "MSSQL", category: "OS and languages" },
+  { name: "Bash & PowerShell", category: "OS and languages" },
 
   // DevOps tools
-  { name: "Grafana", level: 85, category: "DevOps tools" },
-  { name: "Zabbix", level: 75, category: "DevOps tools" },
-  { name: "Git/ GitActions", level: 90, category: "DevOps tools" },
-  { name: "Docker", level: 85, category: "DevOps tools" },
-  { name: "ArgoCD", level: 80, category: "DevOps tools" },
-  { name: "K8s", level: 75, category: "DevOps tools" },
-  { name: "Prometheus", level: 85, category: "DevOps tools" },
-  { name: "TerraForm", level: 80, category: "DevOps tools" },
-  { name: "Ansible", level: 80, category: "DevOps tools" },
-  { name: "Helm", level: 75, category: "DevOps tools" },
-  { name: "Vmware Vsphere", level: 75, category: "DevOps tools" },
+  { name: "Grafana", category: "DevOps tools" },
+  { name: "Zabbix", category: "DevOps tools" },
+  { name: "Git/ GitHub Actions", category: "DevOps tools" },
+  { name: "Docker", category: "DevOps tools" },
+  { name: "ArgoCD", category: "DevOps tools" },
+  { name: "K8s", category: "DevOps tools" },
+  { name: "Prometheus", category: "DevOps tools" },
+  { name: "Terraform", category: "DevOps tools" },
+  { name: "Ansible", category: "DevOps tools" },
+  { name: "Helm", category: "DevOps tools" },
+  { name: "VMware ESXi", category: "DevOps tools" },
 
 ];
 
@@ -44,7 +51,7 @@ export const SkillsSection = () => {
     (skill) => activeCategory === "All" || skill.category === activeCategory
   );
   return (
-    <section id="skills" className="py-24 px-4 relative bg-secondary/30">
+    <section id="skills" className="py-24 px-4 relative scroll-mt-8">
       <div className="container mx-auto max-w-5xl">
         <h2 className="text-3xl md:text-4xl font-bold mb-12 text-center">
           My <span className="text-primary"> Skills</span>
@@ -73,21 +80,7 @@ export const SkillsSection = () => {
               key={key}
               className="bg-card p-6 rounded-lg shadow-xs card-hover"
             >
-              <div className="text-left mb-4">
-                <h3 className="font-semibold text-lg"> {skill.name}</h3>
-              </div>
-              <div className="w-full bg-secondary/50 h-2 rounded-full overflow-hidden">
-                <div
-                  className="bg-primary h-2 rounded-full origin-left animate-[grow_1.5s_ease-out]"
-                  style={{ width: skill.level + "%" }}
-                />
-              </div>
-
-              <div className="text-right mt-1">
-                <span className="text-sm text-muted-foreground">
-                  {skill.level}%
-                </span>
-              </div>
+              <h3 className="font-semibold text-lg text-center">{skill.name}</h3>
             </div>
           ))}
         </div>
