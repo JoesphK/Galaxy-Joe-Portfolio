@@ -3,8 +3,8 @@
 const projects = [
   {
     id: 1,
-    title: "Monitoring application deployment using ArgoCD",
-    description: "Simplify deploying an open source application using K8s, EKS and ArgoCD.",
+    title: "Deployed Dependency-Track through ArgoCD and Kubernetes",
+    description: "Simplify deploying Dependency-Track, an open-source application for monitoring CVEs, using K8s, EKS and ArgoCD.",
     image: "/projects/project1.png",
     tags: ["EKS", "Kubernetes", "ArgoCD"],
     demoUrl: "https://github.com/JoesphK/Dependency-Track-ArgoCD-edition",
