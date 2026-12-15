@@ -31,10 +31,10 @@ export const IntroSection = () => {
         <div className="order-1 md:order-2 flex justify-center">
           <img
             id="profile-photo"
-            src="/personal%20image.jpeg"
+            src="/personal%20image.jpg"
             alt="Youssef Elbishbishy"
-            width="966"
-            height="1280"
+            width="2949"
+            height="4424"
             className="w-56 h-56 sm:w-72 sm:h-72 lg:w-80 lg:h-80 rounded-full object-cover object-[50%_44%] border-2 border-primary/50 shadow-xl"
           />
         </div>
